@@ -1,215 +1,234 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Look Me</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#000;color:#fff}
-#splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20}
+#splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:40}
 #logo{font-size:52px;font-weight:900}#logo span{color:#fe2c55;text-shadow:3px 3px 0 #25f4ee}
-#top{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:6;text-shadow:1px 1px 3px #000}
+.sec{position:fixed;inset:0;bottom:68px;background:#000;overflow-y:auto;padding:22px 18px;text-align:center}
+#homeSec{padding:0;overflow:hidden}
+#top{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:6;text-shadow:1px 1px 3px #000}
 #top button{background:none;border:0;color:#ddd;font-size:16px;margin:0;padding:4px;width:auto}
 #top .on{color:#fff;font-weight:bold;border-bottom:3px solid #fff}
-.page{position:fixed;inset:0;background:#000;padding:26px 18px 90px;text-align:center;z-index:8;overflow:auto}
 input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px;background:#fff;color:#000}
 button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:bold}
 .ghost{background:#333}.hide{display:none!important}#msg{color:#ffcc00;min-height:22px}
-#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
-.vid{height:100vh;scroll-snap-align:start;position:relative;background:#111}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory}
+.vid{height:100%;scroll-snap-align:start;position:relative;background:#111}
 .vid>video{width:100%;height:100%;object-fit:cover}
-.info{position:absolute;left:12px;bottom:85px;text-shadow:1px 1px 3px #000;max-width:75%}
+.info{position:absolute;left:12px;bottom:24px;text-shadow:1px 1px 3px #000;max-width:75%;text-align:left}
 .follow{background:#fe2c55;border:0;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px;margin-left:8px;width:auto}
-.side{position:absolute;right:10px;bottom:95px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.side button{background:none;border:0;color:#fff;font-size:32px;margin:0;padding:0;width:auto;line-height:1;text-shadow:1px 1px 3px #000}
+.side{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.side button{background:none;border:0;color:#fff;font-size:32px;margin:0;padding:0;width:auto;line-height:1}
 .side small{font-size:12px;margin-top:-10px}
 .side img{width:48px;height:48px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#333}
-#bar{position:fixed;bottom:0;left:0;right:0;height:68px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;z-index:10}
-#bar button{width:auto;background:none;margin:0;padding:2px;font-size:11px;color:#fff;font-weight:normal;border:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-#bar svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
+#bar{position:fixed;bottom:0;left:0;right:0;height:68px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;z-index:20}
+#bar button{width:auto;background:none;margin:0;padding:2px;font-size:11px;color:#888;font-weight:normal;border:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bar .act{color:#fff}#bar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 #plus{background:#fff!important;color:#000!important;padding:2px 15px!important;border-radius:9px;font-size:25px!important;font-weight:bold;box-shadow:4px 0 0 #fe2c55,-4px 0 0 #25f4ee}
-.user{padding:14px;border-bottom:1px solid #333;text-align:left;font-size:18px}
-.cmt{padding:10px;border-bottom:1px solid #333;text-align:left}
+.row{padding:14px;border-bottom:1px solid #333;text-align:left;font-size:18px}
 #ava{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #444}
 .counts{display:flex;justify-content:center;gap:36px;margin:14px 0}.counts b{font-size:18px;display:block}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:12px}
 .grid video{width:100%;height:150px;object-fit:cover;background:#222}
 .tabs{display:flex;border-bottom:1px solid #333}.tabs button{background:none;color:#aaa;border-radius:0}
 .tabs .on{color:#fff;border-bottom:3px solid #fff}
-#cam{width:100%;height:52vh;object-fit:cover;background:#111;border-radius:12px}
+#createSec{padding:0;overflow:hidden}#cam{width:100%;height:100%;object-fit:cover;background:#111}
+#camUI{position:absolute;left:0;right:0;bottom:14px;padding:0 14px}
 .frow{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.frow button{width:auto;padding:8px 14px;background:#333;font-size:14px;white-space:nowrap}
+.frow button{width:auto;padding:8px 14px;background:rgba(0,0,0,.6);font-size:14px;white-space:nowrap}
 .frow .on{background:#fe2c55}
 #rec{width:72px;height:72px;border-radius:50%;background:#fe2c55;border:5px solid #fff;font-size:13px}
-label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px}
-label input{width:auto}
+.gear{float:right;width:auto;background:none;font-size:27px;padding:0;margin:0;color:#fff}
+.setrow{text-align:left;background:none;border-bottom:1px solid #222;border-radius:0;font-weight:normal;padding:16px 6px}
+label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px}label input{width:auto}
 </style></head><body>
-<div id="splash"><div id="logo">Look<span>Me</span></div><p>Video dekho, video banao</p></div>
+<div id="splash"><div id="logo">Look<span>Me</span></div><p>Watch videos, make videos</p></div>
+
+<div id="homeSec" class="sec">
 <div id="top"><button onclick="live()" style="font-weight:bold;color:#fff">LIVE</button>
 <div><button id="tabF" onclick="following()">Following</button>
 <button id="tabY" class="on" onclick="home()">For Look</button></div>
 <button onclick="search()" style="font-size:22px;color:#fff">⌕</button></div>
-<div id="feed"></div>
+<div id="feed"></div></div>
+
+<div id="friendsSec" class="sec hide"><h2>Friends</h2><div id="fbody"></div></div>
+<div id="inboxSec" class="sec hide"><h2>Inbox</h2><div id="ibody"><p>No messages yet</p></div></div>
+<div id="profileSec" class="sec hide"><div id="pbody"></div></div>
+
+<div id="createSec" class="sec hide"><video id="cam" autoplay muted playsinline></video>
+<div id="camUI"><div class="frow">
+<button class="on" onclick="setF(this,'')">Normal</button>
+<button onclick="setF(this,'saturate(1.8) contrast(1.1)')">Vivid</button>
+<button onclick="setF(this,'grayscale(1)')">Black &amp; White</button>
+<button onclick="setF(this,'sepia(.7) saturate(1.4)')">Vintage</button>
+<button onclick="setF(this,'hue-rotate(40deg) saturate(1.5)')">Cool</button>
+<button onclick="setF(this,'brightness(1.25) saturate(1.3)')">Glow</button></div>
+<button id="rec" onclick="record()">REC</button>
+<button class="ghost" onclick="stopCam();document.getElementById('file').click()">Upload from gallery</button>
+<p id="cmsg">Opening camera, tap Allow</p></div></div>
+
+<div id="auth" class="sec hide" style="z-index:25;bottom:0"><h1>Look<span style="color:#fe2c55">Me</span></h1><p id="msg"></p>
+<input id="username" placeholder="Username (new accounts only)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Log in</button>
+<button class="ghost" onclick="signup()">Create account</button>
+<button class="ghost" onclick="back()">Back to videos</button></div>
+
+<div id="box" class="sec hide" style="z-index:25;bottom:0"><h2 id="btitle"></h2><div id="bbody"></div>
+<button class="ghost" onclick="back()">Back</button></div>
+
 <div id="bar">
-<button onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
-<button onclick="friends()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.8.3 5 2 5 5.3"/></svg>Friends</button>
+<button id="b-home" class="act" onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+<button id="b-friends" onclick="friends()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.8.3 5 2 5 5.3"/></svg>Friends</button>
 <button id="plus" onclick="plus()">+</button>
-<button onclick="inbox()"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></svg>Inbox</button>
-<button onclick="profile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
+<button id="b-inbox" onclick="inbox()"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></svg>Inbox</button>
+<button id="b-profile" onclick="profile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
 </div>
 <input id="file" type="file" accept="video/*" class="hide">
 <input id="afile" type="file" accept="image/*" class="hide">
-<div id="auth" class="page hide"><h1>Look<span style="color:#fe2c55">Me</span></h1><p id="msg"></p>
-<input id="username" placeholder="Username (sirf naye account ke liye)">
-<input id="email" type="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<button class="ghost" onclick="signup()">Naya Account Banao</button>
-<button class="ghost" onclick="back()">Wapas Video Dekho</button></div>
-<div id="box" class="page hide"><h1 id="btitle"></h1><div id="bbody"></div>
-<button class="ghost" onclick="stopCam();back()">Wapas</button></div>
 <script>
 const B='https://hhglwrbyavoflklcqkvf.supabase.co',K='sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l';
-let tok=localStorage.tok||'',uid=localStorage.uid||'',curVid='',stream=null,rec=null,chunks=[],chosen=null,flt='';
+let tok=localStorage.tok||'',uid=localStorage.uid||'',curVid='',stream=null,rec=null,chunks=[],chosen=null,flt='',sound=false;
 const $=i=>document.getElementById(i);
 function H(){return{apikey:K,Authorization:'Bearer '+(tok||K),'Content-Type':'application/json'}}
+async function J(u){let r=await fetch(B+u,{headers:H()});return r.json()}
 function show(m){$('msg').innerText=m}
 function back(){$('auth').classList.add('hide');$('box').classList.add('hide')}
-function tab(f){$('tabF').className=f?'on':'';$('tabY').className=f?'':'on'}
-function home(){stopCam();back();tab(false);load()}
-function following(){if(need())return;back();tab(true);
-$('feed').innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>Following</h2><p>Jin ko follow kiya hai un ki video yahan ayegi</p></div>'}
-function live(){if(need())return;openBox('LIVE','<p>Abhi koi LIVE nahi chal raha</p><p>LIVE chalana jald aye ga</p>')}
-function search(){openBox('Search','<input id="q" placeholder="Naam ya #hashtag likho"><button onclick="doSearch()">Dhoondo</button><div id="res"></div>')}
-async function doSearch(){let q=$('q').value.trim();$('res').innerHTML='<p>Dhoond raha hai...</p>';
-try{if(q[0]=='#'){let r=await fetch(B+'/rest/v1/videos?select=*,profiles(username)&caption=ilike.*'+encodeURIComponent(q)+'*',{headers:H()});let d=await r.json();
-$('res').innerHTML=d.length?d.map(v=>'<div class="user">@'+(v.profiles?v.profiles.username:'user')+'<br>'+v.caption+'</div>').join(''):'<p>Is hashtag par koi video nahi</p>';return}
-let r=await fetch(B+'/rest/v1/profiles?select=username&username=ilike.*'+encodeURIComponent(q)+'*',{headers:H()});let d=await r.json();
-$('res').innerHTML=d.length?d.map(u=>'<div class="user">@'+u.username+'</div>').join(''):'<p>Koi nahi mila</p>'}catch(x){$('res').innerHTML='<p>Net ka masla hai</p>'}}
-function need(){if(tok)return false;back();$('auth').classList.remove('hide');show('Video dekhna free hai, is kaam ke liye ID banao ya Login karo');return true}
+function sec(name){stopCam();back();
+['home','friends','inbox','profile','create'].forEach(s=>$(s+'Sec').classList.toggle('hide',s!=name));
+['home','friends','inbox','profile'].forEach(s=>$('b-'+s).className=s==name?'act':'');
+if(name!='home')document.querySelectorAll('#feed video').forEach(v=>v.pause())}
+function need(){if(tok)return false;back();$('auth').classList.remove('hide');
+show('Watching is free. Log in or create an account for this.');return true}
 function openBox(t,h){back();$('btitle').innerText=t;$('bbody').innerHTML=h;$('box').classList.remove('hide')}
-async function friends(){openBox('Friends','<p>Log aa rahe hain...</p>');
-try{let r=await fetch(B+'/rest/v1/profiles?select=username,avatar_url,bio',{headers:H()});let d=await r.json();
-$('bbody').innerHTML=d.length?d.map(u=>'<div class="user">@'+u.username+(u.bio?'<br><small>'+u.bio+'</small>':'')+'</div>').join(''):'<p>Abhi koi banda nahi hai</p>'}catch(x){$('bbody').innerHTML='<p>Net ka masla hai</p>'}}
-function inbox(){if(need())return;openBox('Inbox','<p>Abhi koi message nahi hai</p>')}
-function setF(b,f){flt=f;document.querySelectorAll('.frow button').forEach(x=>x.className='');b.className='on';
-let c=$('cam');if(c)c.style.filter=f}
-function plus(){if(need())return;flt='';chosen=null;
-openBox('Video Banao','<video id="cam" autoplay muted playsinline></video>'
-+'<div class="frow"><button class="on" onclick="setF(this,\'\')">Normal</button>'
-+'<button onclick="setF(this,\'saturate(1.8) contrast(1.1)\')">Rang Biranga</button>'
-+'<button onclick="setF(this,\'grayscale(1)\')">Kala Safed</button>'
-+'<button onclick="setF(this,\'sepia(.7) saturate(1.4)\')">Purana</button>'
-+'<button onclick="setF(this,\'hue-rotate(40deg) saturate(1.5)\')">Neela</button>'
-+'<button onclick="setF(this,\'brightness(1.25) saturate(1.3)\')">Chamak</button></div>'
-+'<button id="rec" onclick="record()">REC</button>'
-+'<button class="ghost" onclick="stopCam();document.getElementById(\'file\').click()">Gallery se Video Lo</button>'
-+'<p id="cmsg">Camera khul raha hai, Allow dabao</p>');
+function home(){sec('home');$('tabF').className='';$('tabY').className='on';load()}
+function following(){if(need())return;sec('home');$('tabF').className='on';$('tabY').className='';
+$('feed').innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>Following</h2><p>Videos from people you follow will appear here</p></div>'}
+function live(){if(need())return;openBox('LIVE','<p>No one is LIVE right now</p><p>Going LIVE is coming soon</p>')}
+function search(){openBox('Search','<input id="q" placeholder="Search name or #hashtag"><button onclick="doSearch()">Search</button><div id="res"></div>')}
+async function doSearch(){let q=$('q').value.trim();$('res').innerHTML='<p>Searching...</p>';
+try{if(q[0]=='#'){let d=await J('/rest/v1/videos?select=*,profiles(username)&caption=ilike.*'+encodeURIComponent(q)+'*');
+$('res').innerHTML=d.length?d.map(v=>'<div class="row">@'+(v.profiles?v.profiles.username:'user')+'<br>'+v.caption+'</div>').join(''):'<p>No videos with this hashtag</p>';return}
+let d=await J('/rest/v1/profiles?select=username&username=ilike.*'+encodeURIComponent(q)+'*');
+$('res').innerHTML=d.length?d.map(u=>'<div class="row">@'+u.username+'</div>').join(''):'<p>No one found</p>'}catch(x){$('res').innerHTML='<p>Network problem</p>'}}
+async function friends(){sec('friends');$('fbody').innerHTML='<p>Loading people...</p>';
+try{let d=await J('/rest/v1/profiles?select=id,username,bio');
+$('fbody').innerHTML=d.length?d.map(u=>'<div class="row">@'+u.username
++(u.id!=uid?' <button class="follow" onclick="follow(this,\''+u.id+'\')">Follow</button>':'')
++(u.bio?'<br><small>'+u.bio+'</small>':'')+'</div>').join(''):'<p>No people yet</p>'}catch(x){$('fbody').innerHTML='<p>Network problem</p>'}}
+function inbox(){if(need())return;sec('inbox')}
+function setF(b,f){flt=f;document.querySelectorAll('.frow button').forEach(x=>x.className='');b.className='on';$('cam').style.filter=f}
+function plus(){if(need())return;flt='';chosen=null;sec('create');
+document.querySelectorAll('.frow button').forEach((x,i)=>x.className=i?'':'on');$('cam').style.filter='';
+$('cmsg').innerText='Opening camera, tap Allow';$('rec').innerText='REC';
 navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true})
-.then(s=>{stream=s;$('cam').srcObject=s;$('cmsg').innerText='Laal button dabao, video banna shuru ho jayegi'})
-.catch(e=>{$('cmsg').innerText='Camera nahi khula, Gallery se video lo'})}
+.then(s=>{stream=s;$('cam').srcObject=s;$('cmsg').innerText='Tap the red button to start recording'})
+.catch(e=>{$('cmsg').innerText='Camera did not open, upload from gallery'})}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function record(){if(rec&&rec.state=='recording'){rec.stop();return}
-if(!stream)return alert('Camera nahi khula');
-chunks=[];rec=new MediaRecorder(stream);
+if(!stream)return alert('Camera is not open');chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{chosen=new File(chunks,'video.webm',{type:'video/webm'});stopCam();postPage()};
-rec.start();$('rec').innerText='STOP';$('cmsg').innerText='Video ban rahi hai, rokne ke liye STOP dabao'}
-function postPage(){openBox('Video Dalo','<input id="cap" placeholder="Kuch likho #hashtag bhi laga sakte ho">'
-+'<label><input id="priv" type="checkbox"> Sirf mere liye (Private)</label>'
-+'<button onclick="upload()">Post Karo</button><p id="umsg"></p>')}
-async function upload(){if(!chosen)return;$('umsg').innerText='Video ja rahi hai, ruko...';
+rec.start();$('rec').innerText='STOP';$('cmsg').innerText='Recording... tap STOP to finish'}
+function postPage(){openBox('Post video','<input id="cap" placeholder="Write a caption #hashtag">'
++'<label><input id="priv" type="checkbox"> Private (only me)</label>'
++'<button onclick="upload()">Post</button><p id="umsg"></p>')}
+async function upload(){if(!chosen)return;$('umsg').innerText='Uploading, please wait...';
 let path=uid+'/'+Date.now()+'-'+chosen.name.replace(/\s/g,'_');
 let r=await fetch(B+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':chosen.type||'video/mp4'},body:chosen});
 if(!r.ok){$('umsg').innerText=await r.text();return}
-let url=B+'/storage/v1/object/public/videos/'+path;
-let r2=await fetch(B+'/rest/v1/videos',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_url:url,caption:$('cap').value,filter:flt,is_private:$('priv').checked})});
-if(!r2.ok){$('umsg').innerText=await r2.text();return}
-home()}
-async function profile(){if(need())return;openBox('Profile','<p>Ruko...</p>');
+let r2=await fetch(B+'/rest/v1/videos',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_url:B+'/storage/v1/object/public/videos/'+path,caption:$('cap').value,filter:flt,is_private:$('priv').checked})});
+if(!r2.ok){$('umsg').innerText=await r2.text();return}home()}
+async function profile(){if(need())return;sec('profile');$('pbody').innerHTML='<p>Loading...</p>';
 let p={},vids=[],fol=0,ing=0;
-try{let d=await(await fetch(B+'/rest/v1/profiles?id=eq.'+uid+'&select=*',{headers:H()})).json();p=d[0]||{};
-vids=await(await fetch(B+'/rest/v1/videos?select=*&user_id=eq.'+uid+'&order=created_at.desc',{headers:H()})).json();
-let f=await(await fetch(B+'/rest/v1/follows?select=*',{headers:H()})).json();
+try{p=(await J('/rest/v1/profiles?id=eq.'+uid+'&select=*'))[0]||{};
+vids=await J('/rest/v1/videos?select=*&user_id=eq.'+uid+'&order=created_at.desc');
+let f=await J('/rest/v1/follows?select=*');
 if(Array.isArray(f)){fol=f.filter(x=>x.following_id==uid).length;ing=f.filter(x=>x.follower_id==uid).length}}catch(x){}
-window._vids=vids;$('btitle').innerText='@'+(p.username||'user');
-$('bbody').innerHTML='<img id="ava" src="'+(p.avatar_url||'')+'" onclick="document.getElementById(\'afile\').click()">'
-+'<p>'+(p.bio||'Bio nahi likha')+'</p>'
-+'<div class="counts"><div><b>'+ing+'</b>Following</div><div><b>'+fol+'</b>Followers</div><div><b>'+vids.length+'</b>Videos</div></div>'
-+'<button class="ghost" onclick="editP()">Profile Badlo</button>'
+window._vids=Array.isArray(vids)?vids:[];
+$('pbody').innerHTML='<h2>@'+(p.username||'user')+'<button class="gear" onclick="settings()">⚙</button></h2>'
++'<img id="ava" src="'+(p.avatar_url||'')+'" onclick="document.getElementById(\'afile\').click()">'
++'<p>'+(p.bio||'No bio yet')+'</p>'
++'<div class="counts"><div><b>'+ing+'</b>Following</div><div><b>'+fol+'</b>Followers</div><div><b>'+window._vids.length+'</b>Videos</div></div>'
++'<button class="ghost" onclick="editP()">Edit profile</button>'
 +'<div class="tabs"><button id="tp" class="on" onclick="grid(false)">Videos</button>'
-+'<button id="tq" onclick="grid(true)">Private</button></div><div id="grid"></div>'
-+'<button class="ghost" onclick="settings()">Settings</button>';
-grid(false)}
++'<button id="tq" onclick="grid(true)">Private</button></div><div id="grid"></div>';grid(false)}
 function grid(priv){$('tp').className=priv?'':'on';$('tq').className=priv?'on':'';
 let v=(window._vids||[]).filter(x=>!!x.is_private==priv);
-$('grid').innerHTML=v.length?'<div class="grid">'+v.map(x=>'<video src="'+x.video_url+'" muted playsinline preload="metadata" onclick="this.play();this.requestFullscreen&&this.requestFullscreen()"></video>').join('')+'</div>'
-:'<p>Yahan abhi koi video nahi hai</p>'}
-async function editP(){let p={};
-try{let d=await(await fetch(B+'/rest/v1/profiles?id=eq.'+uid+'&select=*',{headers:H()})).json();p=d[0]||{}}catch(x){}
-openBox('Profile Badlo','<img id="ava" src="'+(p.avatar_url||'')+'">'
-+'<button class="ghost" onclick="document.getElementById(\'afile\').click()">Tasveer Lagao</button>'
-+'<input id="bio" placeholder="Bio likho" value="'+(p.bio||'')+'">'
-+'<button onclick="saveBio()">Save Karo</button>')}
+$('grid').innerHTML=v.length?'<div class="grid">'+v.map(x=>'<video src="'+x.video_url+'" muted playsinline preload="metadata" onclick="this.muted=false;this.play();this.requestFullscreen&&this.requestFullscreen()"></video>').join('')+'</div>':'<p>No videos here yet</p>'}
+async function editP(){let p=(await J('/rest/v1/profiles?id=eq.'+uid+'&select=*'))[0]||{};
+openBox('Edit profile','<img id="ava" src="'+(p.avatar_url||'')+'">'
++'<button class="ghost" onclick="document.getElementById(\'afile\').click()">Change photo</button>'
++'<input id="bio" placeholder="Write your bio" value="'+(p.bio||'')+'">'
++'<button onclick="saveBio()">Save</button>')}
 async function saveBio(){await fetch(B+'/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:H(),body:JSON.stringify({bio:$('bio').value})});profile()}
-function settings(){openBox('Settings','<button class="ghost" onclick="profile()">Profile</button>'
-+'<button class="ghost" onclick="alert(\'Private video sirf tumhe dikhti hai\')">Privacy</button>'
-+'<button onclick="logout()">Logout</button>')}
+function settings(){openBox('Settings and privacy',
+'<button class="setrow" onclick="editP()">Edit profile</button>'
++'<button class="setrow" onclick="alert(\'Private videos are only visible to you\')">Privacy</button>'
++'<button class="setrow" onclick="alert(\'Notifications are coming soon\')">Notifications</button>'
++'<button class="setrow">Language: English</button>'
++'<button onclick="logout()">Log out</button>')}
 async function like(b,vid){if(need())return;let on=b.innerText=='♥';
 if(on){await fetch(B+'/rest/v1/likes?user_id=eq.'+uid+'&video_id=eq.'+vid,{method:'DELETE',headers:H()});b.innerText='♡';b.style.color='#fff'}
 else{await fetch(B+'/rest/v1/likes',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_id:vid})});b.innerText='♥';b.style.color='#fe2c55'}
 let s=b.nextElementSibling;s.innerText=+s.innerText+(on?-1:1)}
 async function follow(b,who){if(need())return;
 let r=await fetch(B+'/rest/v1/follows',{method:'POST',headers:H(),body:JSON.stringify({follower_id:uid,following_id:who})});
-b.innerText=r.ok?'Following':'Follow ho gaya'}
-async function comments(vid){curVid=vid;openBox('Comments','<p>Comment aa rahe hain...</p>');
-let r=await fetch(B+'/rest/v1/comments?select=*,profiles(username,avatar_url)&video_id=eq.'+vid+'&order=created_at.asc',{headers:H()});
-let d=await r.json();
-let list=(Array.isArray(d)&&d.length)?d.map(c=>'<div class="cmt"><b>@'+(c.profiles?c.profiles.username:'user')+'</b><br>'+c.text+'</div>').join(''):'<p>Pehla comment tum karo</p>';
-$('bbody').innerHTML=list+'<input id="ctext" placeholder="Comment likho"><button onclick="sendC()">Bhejo</button>'}
+b.innerText=r.ok?'Following':'Followed'}
+async function comments(vid){curVid=vid;openBox('Comments','<p>Loading comments...</p>');
+let d=await J('/rest/v1/comments?select=*,profiles(username)&video_id=eq.'+vid+'&order=created_at.asc');
+let list=(Array.isArray(d)&&d.length)?d.map(c=>'<div class="row"><b>@'+(c.profiles?c.profiles.username:'user')+'</b><br>'+c.text+'</div>').join(''):'<p>Be the first to comment</p>';
+$('bbody').innerHTML=list+'<input id="ctext" placeholder="Add a comment"><button onclick="sendC()">Post</button>'}
 async function sendC(){if(need())return;let t=$('ctext').value.trim();if(!t)return;
 await fetch(B+'/rest/v1/comments',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_id:curVid,text:t})});comments(curVid)}
 function share(){if(need())return;
 if(navigator.share)navigator.share({title:'LookMe',url:'https://gulnawaz124.github.io/lookme/'});
-else prompt('Ye link copy kar ke bhejo','https://gulnawaz124.github.io/lookme/')}
+else prompt('Copy this link','https://gulnawaz124.github.io/lookme/')}
 async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
-if(!u||!e||!p)return show('Teeno khane bharo');show('Ruko, account ban raha hai...');
+if(!u||!e||!p)return show('Fill in all three boxes');show('Creating account...');
 try{let r=await fetch(B+'/auth/v1/signup',{method:'POST',headers:H(),body:JSON.stringify({email:e,password:p})});
-let d=await r.json();if(!r.ok)return show(d.msg||d.message||'Masla aya');
-let id=d.id||(d.user&&d.user.id);tok=d.access_token||tok;
+let d=await r.json();if(!r.ok)return show(d.msg||d.message||'Something went wrong');
+let id=d.id||(d.user&&d.user.id);
 if(id)await fetch(B+'/rest/v1/profiles',{method:'POST',headers:H(),body:JSON.stringify({id:id,username:u})});
-show('Account ban gaya, ab Login dabao')}catch(x){show('Net ka masla hai, dobara dabao')}}
-async function login(){show('Ruko, login ho raha hai...');
+show('Account created, now tap Log in')}catch(x){show('Network problem, try again')}}
+async function login(){show('Logging in...');
 try{let r=await fetch(B+'/auth/v1/token?grant_type=password',{method:'POST',headers:H(),body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
-let d=await r.json();if(!r.ok)return show(d.error_description||d.msg||'Email ya password ghalat hai');
-tok=d.access_token;uid=d.user.id;localStorage.tok=tok;localStorage.uid=uid;back();load()}catch(x){show('Net ka masla hai, dobara dabao')}}
+let d=await r.json();if(!r.ok)return show(d.error_description||d.msg||'Wrong email or password');
+tok=d.access_token;uid=d.user.id;localStorage.tok=tok;localStorage.uid=uid;home()}catch(x){show('Network problem, try again')}}
 function logout(){localStorage.clear();location.reload()}
-async function load(){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Video aa rahi hain...</p>';
+document.addEventListener('pointerdown',()=>{if(sound)return;sound=true;
+document.querySelectorAll('#feed video').forEach(v=>v.muted=false)});
+function tapVid(v){if(!sound)return;v.paused?v.play():v.pause()}
+async function load(){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Loading videos...</p>';
 try{let q=uid?'or=(is_private.eq.false,user_id.eq.'+uid+')':'is_private=eq.false';
-let r=await fetch(B+'/rest/v1/videos?select=*,profiles(username,avatar_url)&'+q+'&order=created_at.desc',{headers:H()});
-let d=await r.json();if(!r.ok){$('feed').innerHTML='<p style="padding:80px 20px">'+JSON.stringify(d)+'</p>';return}
-if(!d.length){$('feed').innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>Abhi koi video nahi hai</p><p>Neeche + daba kar pehli video banao</p></div>';return}
-let lk=await(await fetch(B+'/rest/v1/likes?select=video_id,user_id',{headers:H()})).json();
-let cm=await(await fetch(B+'/rest/v1/comments?select=video_id',{headers:H()})).json();
+let d=await J('/rest/v1/videos?select=*,profiles(username,avatar_url)&'+q+'&order=created_at.desc');
+if(!Array.isArray(d)||!d.length){$('feed').innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>No videos yet</p><p>Tap + to make the first video</p></div>';return}
+let lk=await J('/rest/v1/likes?select=video_id,user_id');
+let cm=await J('/rest/v1/comments?select=video_id');
 $('feed').innerHTML=d.map(v=>{
 let ln=Array.isArray(lk)?lk.filter(x=>x.video_id==v.id).length:0;
 let mine=Array.isArray(lk)&&lk.some(x=>x.video_id==v.id&&x.user_id==uid);
 let cn=Array.isArray(cm)?cm.filter(x=>x.video_id==v.id).length:0;
-return '<div class="vid"><video src="'+v.video_url+'" style="filter:'+(v.filter||'')+'" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video>'
+return '<div class="vid"><video src="'+v.video_url+'" style="filter:'+(v.filter||'')+'" loop playsinline '+(sound?'':'muted')+' onclick="tapVid(this)"></video>'
 +'<div class="side">'+(v.profiles&&v.profiles.avatar_url?'<img src="'+v.profiles.avatar_url+'">':'')
 +'<button onclick="like(this,\''+v.id+'\')" style="color:'+(mine?'#fe2c55':'#fff')+'">'+(mine?'♥':'♡')+'</button><small>'+ln+'</small>'
 +'<button onclick="comments(\''+v.id+'\')">💬</button><small>'+cn+'</small>'
 +'<button onclick="share()">↗</button><small>Share</small></div>'
 +'<div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b>'
 +(v.user_id!=uid?'<button class="follow" onclick="follow(this,\''+v.user_id+'\')">Follow</button>':'')
-+(v.is_private?' 🔒':'')+'<br>'+(v.caption||'')+'</div></div>'}).join('')
-}catch(x){$('feed').innerHTML='<p style="padding:80px 30px">Net ka masla hai, Home dabao</p>'}}
++(v.is_private?' 🔒':'')+'<br>'+(v.caption||'')+'</div></div>'}).join('');
+let ob=new IntersectionObserver(es=>es.forEach(e=>{let v=e.target.querySelector('video');
+if(e.isIntersecting){v.muted=!sound;v.play().catch(()=>{})}else v.pause()}),{root:$('feed'),threshold:.6});
+document.querySelectorAll('.vid').forEach(el=>ob.observe(el));
+}catch(x){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Network problem, tap Home</p>'}}
 $('file').onchange=e=>{chosen=e.target.files[0];if(chosen)postPage()};
 $('afile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
 let path=uid+'/avatar-'+Date.now()+'.jpg';
 let r=await fetch(B+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':f.type},body:f});
 if(!r.ok){alert(await r.text());return}
-let url=B+'/storage/v1/object/public/videos/'+path;
-await fetch(B+'/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:H(),body:JSON.stringify({avatar_url:url})});
-profile()};
+await fetch(B+'/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:H(),body:JSON.stringify({avatar_url:B+'/storage/v1/object/public/videos/'+path})});profile()};
 load();setTimeout(()=>$('splash').classList.add('hide'),2200);
 </script></body></html>
