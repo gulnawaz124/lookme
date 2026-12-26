@@ -281,4 +281,50 @@ await fetch(B+'/rest/v1/comments',{method:'POST',headers:H(),body:JSON.stringify
 function share(){if(need())return;
 if(navigator.share)navigator.share({title:'LookMe',url:'https://gulnawaz124.github.io/lookme/'});
 else prompt('Copy this link','https://gulnawaz124.github.io/lookme/')}
-async
+async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
+if(!u||!e||!p)return show('Fill in all three boxes');show('Creating account...');
+try{let r=await fetch(B+'/auth/v1/signup',{method:'POST',headers:H(),body:JSON.stringify({email:e,password:p})});
+let d=await r.json();if(!r.ok)return show(d.msg||d.message||'Something went wrong');
+let id=d.id||(d.user&&d.user.id);
+if(id)await fetch(B+'/rest/v1/profiles',{method:'POST',headers:H(),body:JSON.stringify({id:id,username:u})});
+show('Account created, now tap Log in')}catch(x){show('Network problem, try again')}}
+async function login(){show('Logging in...');
+try{let r=await fetch(B+'/auth/v1/token?grant_type=password',{method:'POST',headers:H(),body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+let d=await r.json();if(!r.ok)return show(d.error_description||d.msg||'Wrong email or password');
+tok=d.access_token;uid=d.user.id;localStorage.tok=tok;localStorage.uid=uid;home()}catch(x){show('Network problem, try again')}}
+function logout(){localStorage.clear();location.reload()}
+document.addEventListener('pointerdown',()=>{if(sound)return;sound=true;
+document.querySelectorAll('#feed video').forEach(v=>v.muted=false)});
+function tapVid(v){if(!sound)return;v.paused?v.play():v.pause()}
+async function load(){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Loading videos...</p>';
+try{let q=uid?'or=(is_private.eq.false,user_id.eq.'+uid+')':'is_private=eq.false';
+let d=await J('/rest/v1/videos?select=*,profiles(username,avatar_url)&'+q+'&order=created_at.desc&limit=10');
+if(!Array.isArray(d)||!d.length){$('feed').innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>No videos yet</p><p>Tap + to make the first video</p></div>';return}
+let lk=await J('/rest/v1/likes?select=video_id,user_id');
+let cm=await J('/rest/v1/comments?select=video_id');
+let saved=JSON.parse(localStorage.saved||'[]');
+$('feed').innerHTML=d.map(v=>{
+let ln=Array.isArray(lk)?lk.filter(x=>x.video_id==v.id).length:0;
+let mine=Array.isArray(lk)&&lk.some(x=>x.video_id==v.id&&x.user_id==uid);
+let cn=Array.isArray(cm)?cm.filter(x=>x.video_id==v.id).length:0;
+return '<div class="vid"><video src="'+v.video_url+'" style="filter:'+(v.filter||'')+'" loop playsinline preload="metadata" '+(sound?'':'muted')+' onclick="tapVid(this)"></video>'
++'<div class="side">'+(v.profiles&&v.profiles.avatar_url?'<img src="'+v.profiles.avatar_url+'">':'')
++'<button onclick="like(this,\''+v.id+'\')" style="color:'+(mine?'#fe2c55':'#fff')+'">'+(mine?'♥':'♡')+'</button><small>'+ln+'</small>'
++'<button onclick="comments(\''+v.id+'\')">💬</button><small>'+cn+'</small>'
++'<button onclick="saveVid(this,\''+v.id+'\')" style="color:'+(saved.includes(v.id)?'#ffcc00':'#fff')+'">🔖</button><small>Save</small>'
++'<button onclick="share()">↗</button><small>Share</small></div>'
++'<div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b>'
++(v.user_id!=uid?'<button class="follow" onclick="follow(this,\''+v.user_id+'\')">Follow</button>':'')
++(v.is_private?' 🔒':'')+'<br>'+(v.caption||'')+'</div></div>'}).join('');
+let ob=new IntersectionObserver(es=>es.forEach(e=>{let v=e.target.querySelector('video');
+if(e.isIntersecting){v.muted=!sound;v.play().catch(()=>{})}else v.pause()}),{root:$('feed'),threshold:.6});
+document.querySelectorAll('.vid').forEach(el=>ob.observe(el));
+}catch(x){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Network problem, tap Home</p>'}}
+$('file').onchange=e=>{chosen=e.target.files[0];if(chosen)postPage()};
+$('afile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
+let path=uid+'/avatar-'+Date.now()+'.jpg';
+let r=await fetch(B+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':f.type},body:f});
+if(!r.ok){alert(await r.text());return}
+await fetch(B+'/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:H(),body:JSON.stringify({avatar_url:B+'/storage/v1/object/public/videos/'+path})});profile()};
+load();setTimeout(()=>$('splash').classList.add('hide'),700);
+</script></body></html>
