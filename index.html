@@ -19,9 +19,9 @@ button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;backgrou
 .vid>video{width:100%;height:100%;object-fit:cover}
 .info{position:absolute;left:12px;bottom:24px;text-shadow:1px 1px 3px #000;max-width:75%;text-align:left}
 .follow{background:#fe2c55;border:0;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px;margin-left:8px;width:auto}
-.side{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.side button{background:none;border:0;color:#fff;font-size:32px;margin:0;padding:0;width:auto;line-height:1}
-.side small{font-size:12px;margin-top:-10px}
+.side{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.side button{background:none;border:0;color:#fff;font-size:30px;margin:0;padding:0;width:auto;line-height:1}
+.side small{font-size:12px;margin-top:-8px}
 .side img{width:48px;height:48px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#333}
 #bar{position:fixed;bottom:0;left:0;right:0;height:68px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;z-index:20}
 #bar button{width:auto;background:none;margin:0;padding:2px;font-size:11px;color:#888;font-weight:normal;border:0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -32,15 +32,19 @@ button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;backgrou
 .counts{display:flex;justify-content:center;gap:36px;margin:14px 0}.counts b{font-size:18px;display:block}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:12px}
 .grid video{width:100%;height:150px;object-fit:cover;background:#222}
-.tabs{display:flex;border-bottom:1px solid #333}.tabs button{background:none;color:#aaa;border-radius:0}
+.tabs{display:flex;border-bottom:1px solid #333}.tabs button{background:none;color:#aaa;border-radius:0;font-size:15px}
 .tabs .on{color:#fff;border-bottom:3px solid #fff}
 #createSec{padding:0;overflow:hidden}#cam{width:100%;height:100%;object-fit:cover;background:#111}
 #camUI{position:absolute;left:0;right:0;bottom:14px;padding:0 14px}
+#tools{position:absolute;top:14px;right:12px;display:flex;flex-direction:column;gap:14px;z-index:5}
+#tools button{width:auto;background:rgba(0,0,0,.45);font-size:12px;padding:8px;border-radius:50%;margin:0}
+#prog{position:absolute;top:0;left:0;height:5px;background:#fe2c55;width:0;z-index:6}
 .frow{display:flex;gap:8px;overflow-x:auto;padding:8px 0;justify-content:center}
 .frow button{width:auto;padding:8px 14px;background:rgba(0,0,0,.6);font-size:14px;white-space:nowrap}
 .frow .on{background:#fe2c55}
-.modes button{background:none;font-size:16px;color:#ccc}.modes .on{background:none;color:#fff;border-bottom:3px solid #fff;border-radius:0}
-#rec{width:72px;height:72px;border-radius:50%;background:#fe2c55;border:5px solid #fff;font-size:13px}
+.modes button{background:none;font-size:15px;color:#ccc}.modes .on{background:none;color:#fff;border-bottom:3px solid #fff;border-radius:0}
+#rec{width:72px;height:72px;border-radius:50%;background:#fe2c55;border:5px solid #fff;font-size:12px}
+#gal{position:absolute;left:16px;bottom:120px;width:48px;height:48px;border:2px solid #fff;border-radius:8px;background:rgba(0,0,0,.5);font-size:10px;padding:2px;margin:0}
 .gear{float:right;width:auto;background:none;font-size:27px;padding:0;margin:0;color:#fff}
 .setrow{text-align:left;background:none;border-bottom:1px solid #222;border-radius:0;font-weight:normal;padding:16px 6px}
 .setrow span{float:right;color:#888}
@@ -59,7 +63,15 @@ label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12p
 <div id="friendsSec" class="sec hide"><h2>Friends</h2><div id="fbody"></div></div>
 <div id="inboxSec" class="sec hide"><h2>Inbox</h2><div id="ibody"><p>No messages yet</p></div></div>
 <div id="profileSec" class="sec hide"><div id="pbody"></div></div>
-<div id="createSec" class="sec hide"><video id="cam" autoplay muted playsinline></video>
+<div id="createSec" class="sec hide"><div id="prog"></div>
+<video id="cam" autoplay muted playsinline></video>
+<div id="tools">
+<button onclick="flipCam()">Flip</button>
+<button onclick="flash()">Flash</button>
+<button onclick="timerRec()">Timer</button>
+<button onclick="beauty(this)">Beauty</button>
+<button onclick="document.getElementById('filters').scrollIntoView()">Filters</button></div>
+<button id="gal" onclick="stopCam();document.getElementById('file').click()">Gallery</button>
 <div id="camUI">
 <div class="frow" id="filters">
 <button class="on" onclick="setF(this,'')">Normal</button>
@@ -70,10 +82,11 @@ label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12p
 <button onclick="setF(this,'brightness(1.25) saturate(1.3)')">Glow</button></div>
 <button id="rec" onclick="record()">REC</button>
 <div class="frow modes">
-<button id="mLive" onclick="setMode('live')">LIVE</button>
-<button id="mVideo" class="on" onclick="setMode('video')">Video</button>
-<button id="mPhoto" onclick="setMode('photo')">Photo</button></div>
-<button class="ghost" id="galBtn" onclick="stopCam();document.getElementById('file').click()">Upload from gallery</button>
+<button data-m="live" onclick="setMode('live',0)">LIVE</button>
+<button data-m="600" onclick="setMode('video',600)">10m</button>
+<button data-m="60" onclick="setMode('video',60)">60s</button>
+<button data-m="15" class="on" onclick="setMode('video',15)">15s</button>
+<button data-m="photo" onclick="setMode('photo',0)">Photo</button></div>
 <p id="cmsg">Opening camera, tap Allow</p></div></div>
 <div id="auth" class="sec hide" style="z-index:25;bottom:0"><h1>Look<span style="color:#fe2c55">Me</span></h1><p id="msg"></p>
 <input id="username" placeholder="Username (new accounts only)">
@@ -83,7 +96,7 @@ label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12p
 <button class="ghost" onclick="signup()">Create account</button>
 <button class="ghost" onclick="back()">Back to videos</button></div>
 <div id="box" class="sec hide" style="z-index:25;bottom:0"><h2 id="btitle"></h2><div id="bbody"></div>
-<button class="ghost" id="boxBack" onclick="back()">Back</button></div>
+<button class="ghost" onclick="back()">Back</button></div>
 <div id="bar">
 <button id="b-home" class="act" onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
 <button id="b-friends" onclick="friends()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.8.3 5 2 5 5.3"/></svg>Friends</button>
@@ -95,7 +108,7 @@ label{display:flex;gap:10px;align-items:center;justify-content:center;margin:12p
 <input id="afile" type="file" accept="image/*" class="hide">
 <script>
 const B='https://hhglwrbyavoflklcqkvf.supabase.co',K='sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l';
-let tok=localStorage.tok||'',uid=localStorage.uid||'',curVid='',stream=null,rec=null,chunks=[],chosen=null,flt='',sound=false,mode='video';
+let tok=localStorage.tok||'',uid=localStorage.uid||'',curVid='',stream=null,rec=null,chunks=[],chosen=null,flt='',sound=false,mode='video',dur=15,facing='user',liveId='',recInt=null;
 const $=i=>document.getElementById(i);
 function H(){return{apikey:K,Authorization:'Bearer '+(tok||K),'Content-Type':'application/json'}}
 async function J(u){let r=await fetch(B+u,{headers:H()});return r.json()}
@@ -111,7 +124,10 @@ function openBox(t,h){back();$('btitle').innerText=t;$('bbody').innerHTML=h;$('b
 function home(){sec('home');$('tabF').className='';$('tabY').className='on';load()}
 function following(){if(need())return;sec('home');$('tabF').className='on';$('tabY').className='';
 $('feed').innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>Following</h2><p>Videos from people you follow will appear here</p></div>'}
-function liveList(){if(need())return;openBox('LIVE','<p>No one is LIVE right now</p><button onclick="plus();setMode(\'live\')">Go LIVE</button>')}
+async function liveList(){openBox('LIVE','<p>Loading LIVE...</p>');
+let d=await J('/rest/v1/lives?select=*,profiles(username,avatar_url)&active=eq.true&order=created_at.desc');
+let list=(Array.isArray(d)&&d.length)?d.map(l=>'<div class="row">🔴 @'+(l.profiles?l.profiles.username:'user')+'<br><small>'+(l.title||'LIVE now')+'</small></div>').join(''):'<p>No one is LIVE right now</p>';
+$('bbody').innerHTML=list+'<button onclick="plus();setMode(\'live\',0)">Go LIVE</button>'}
 function search(){openBox('Search','<input id="q" placeholder="Search name or #hashtag"><button onclick="doSearch()">Search</button><div id="res"></div>')}
 async function doSearch(){let q=$('q').value.trim();$('res').innerHTML='<p>Searching...</p>';
 try{if(q[0]=='#'){let d=await J('/rest/v1/videos?select=*,profiles(username)&caption=ilike.*'+encodeURIComponent(q)+'*');
@@ -125,35 +141,56 @@ $('fbody').innerHTML=d.length?d.map(u=>'<div class="row">@'+u.username
 +(u.bio?'<br><small>'+u.bio+'</small>':'')+'</div>').join(''):'<p>No people yet</p>'}catch(x){$('fbody').innerHTML='<p>Network problem</p>'}}
 function inbox(){if(need())return;sec('inbox')}
 function setF(b,f){flt=f;document.querySelectorAll('#filters button').forEach(x=>x.className='');b.className='on';$('cam').style.filter=f}
-function setMode(m){mode=m;
-$('mLive').className=m=='live'?'on':'';$('mVideo').className=m=='video'?'on':'';$('mPhoto').className=m=='photo'?'on':'';
+function beauty(b){flt='brightness(1.2) contrast(.95) saturate(1.2)';$('cam').style.filter=flt;b.style.background='#fe2c55'}
+async function flash(){try{let t=stream.getVideoTracks()[0];
+await t.applyConstraints({advanced:[{torch:true}]});$('cmsg').innerText='Flash on'}
+catch(x){$('cmsg').innerText='Flash works on the back camera'}}
+function timerRec(){$('cmsg').innerText='Starting in 3...';
+setTimeout(()=>$('cmsg').innerText='2...',1000);
+setTimeout(()=>$('cmsg').innerText='1...',2000);
+setTimeout(record,3000)}
+function setMode(m,d){mode=m;dur=d;
+document.querySelectorAll('.modes button').forEach(x=>x.className=
+(x.dataset.m==m||x.dataset.m==String(d))&&!(m=='video'&&x.dataset.m=='live')?'on':'');
+if(m=='live')document.querySelectorAll('.modes button').forEach(x=>x.className=x.dataset.m=='live'?'on':'');
 $('rec').innerText=m=='live'?'GO LIVE':m=='photo'?'PHOTO':'REC';
-$('galBtn').style.display=m=='live'?'none':'block';
-$('cmsg').innerText=m=='live'?'Tap GO LIVE to start your LIVE':m=='photo'?'Photo is coming soon':'Tap the red button to start recording'}
-function plus(){if(need())return;flt='';chosen=null;sec('create');setMode('video');
+$('gal').style.display=m=='live'?'none':'block';
+$('cmsg').innerText=m=='live'?'Tap GO LIVE to start your LIVE':m=='photo'?'Photo is coming soon':'Tap the red button to record '+d+'s'}
+async function openCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
+$('cam').srcObject=stream;$('cam').play();setMode(mode,dur)}
+catch(e){$('cmsg').innerText='Camera did not open, tap Gallery'}}
+function flipCam(){facing=facing=='user'?'environment':'user';stopCam();openCam()}
+function plus(){if(need())return;flt='';chosen=null;sec('create');
 document.querySelectorAll('#filters button').forEach((x,i)=>x.className=i?'':'on');$('cam').style.filter='';
-$('cmsg').innerText='Opening camera, tap Allow';
-navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true})
-.then(s=>{stream=s;$('cam').srcObject=s;$('cam').play();setMode(mode)})
-.catch(e=>{$('cmsg').innerText='Camera did not open, upload from gallery'})}
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+$('prog').style.width='0';$('cmsg').innerText='Opening camera, tap Allow';openCam()}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearInterval(recInt)}
 function record(){if(mode=='live')return goLive();
 if(mode=='photo')return alert('Photo is coming soon');
 if(rec&&rec.state=='recording'){rec.stop();return}
 if(!stream)return alert('Camera is not open');chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{chosen=new File(chunks,'video.webm',{type:'video/webm'});stopCam();postPage()};
-rec.start();$('rec').innerText='STOP';$('cmsg').innerText='Recording... tap STOP to finish'}
-function goLive(){if(!stream)return alert('Camera is not open');
+rec.onstop=()=>{clearInterval(recInt);$('prog').style.width='0';
+chosen=new File(chunks,'video.webm',{type:'video/webm'});stopCam();postPage()};
+rec.start();$('rec').innerText='STOP';let t0=Date.now();
+$('cmsg').innerText='Recording... tap STOP to finish';
+recInt=setInterval(()=>{let s=(Date.now()-t0)/1000;
+$('prog').style.width=Math.min(100,s/dur*100)+'%';
+if(s>=dur&&rec.state=='recording')rec.stop()},200)}
+async function goLive(){if(!stream)return alert('Camera is not open');
+let title=prompt('LIVE title','')||'LIVE now';
+try{let h=H();h.Prefer='return=representation';
+let r=await fetch(B+'/rest/v1/lives',{method:'POST',headers:h,body:JSON.stringify({user_id:uid,title:title,active:true})});
+let d=await r.json();if(d[0])liveId=d[0].id}catch(x){}
 openBox('LIVE','<video id="lv" autoplay muted playsinline></video>'
-+'<p style="color:#fe2c55;font-weight:bold">🔴 You are LIVE</p>'
++'<p style="color:#fe2c55;font-weight:bold">🔴 You are LIVE</p><p>'+title+'</p>'
 +'<div id="lchat"></div><input id="lc" placeholder="Say something">'
 +'<button onclick="liveChat()">Send</button>'
 +'<button class="ghost" onclick="endLive()">End LIVE</button>');
 $('lv').srcObject=stream;$('lv').play()}
 function liveChat(){let t=$('lc').value.trim();if(!t)return;
 $('lchat').innerHTML+='<div class="row">'+t+'</div>';$('lc').value=''}
-function endLive(){stopCam();home()}
+async function endLive(){if(liveId)await fetch(B+'/rest/v1/lives?id=eq.'+liveId,{method:'PATCH',headers:H(),body:JSON.stringify({active:false})});
+liveId='';stopCam();home()}
 function postPage(){openBox('Post video','<input id="cap" placeholder="Write a caption #hashtag">'
 +'<label><input id="priv" type="checkbox"> Private (only me)</label>'
 +'<button onclick="upload()">Post</button><p id="umsg"></p>')}
@@ -175,10 +212,14 @@ $('pbody').innerHTML='<h2>@'+(p.username||'user')+'<button class="gear" onclick=
 +'<p>'+(p.bio||'No bio yet')+'</p>'
 +'<div class="counts"><div><b>'+ing+'</b>Following</div><div><b>'+fol+'</b>Followers</div><div><b>'+window._vids.length+'</b>Videos</div></div>'
 +'<button class="ghost" onclick="editP()">Edit profile</button>'
-+'<div class="tabs"><button id="tp" class="on" onclick="grid(false)">Videos</button>'
-+'<button id="tq" onclick="grid(true)">Private</button></div><div id="grid"></div>';grid(false)}
-function grid(priv){$('tp').className=priv?'':'on';$('tq').className=priv?'on':'';
-let v=(window._vids||[]).filter(x=>!!x.is_private==priv);
++'<div class="tabs"><button id="tp" class="on" onclick="grid(\'pub\')">Videos</button>'
++'<button id="tq" onclick="grid(\'priv\')">Private</button>'
++'<button id="ts" onclick="grid(\'saved\')">Saved</button></div><div id="grid"></div>';grid('pub')}
+async function grid(kind){$('tp').className=kind=='pub'?'on':'';$('tq').className=kind=='priv'?'on':'';$('ts').className=kind=='saved'?'on':'';
+let v=[];
+if(kind=='saved'){let ids=JSON.parse(localStorage.saved||'[]');
+if(ids.length)v=await J('/rest/v1/videos?select=*&id=in.('+ids.join(',')+')');if(!Array.isArray(v))v=[]}
+else v=(window._vids||[]).filter(x=>!!x.is_private==(kind=='priv'));
 $('grid').innerHTML=v.length?'<div class="grid">'+v.map(x=>'<video src="'+x.video_url+'" muted playsinline preload="metadata" onclick="this.muted=false;this.play();this.requestFullscreen&&this.requestFullscreen()"></video>').join('')+'</div>':'<p>No videos here yet</p>'}
 async function editP(){let p=(await J('/rest/v1/profiles?id=eq.'+uid+'&select=*'))[0]||{};
 openBox('Edit profile','<img id="ava" src="'+(p.avatar_url||'')+'">'
@@ -224,6 +265,10 @@ async function like(b,vid){if(need())return;let on=b.innerText=='♥';
 if(on){await fetch(B+'/rest/v1/likes?user_id=eq.'+uid+'&video_id=eq.'+vid,{method:'DELETE',headers:H()});b.innerText='♡';b.style.color='#fff'}
 else{await fetch(B+'/rest/v1/likes',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_id:vid})});b.innerText='♥';b.style.color='#fe2c55'}
 let s=b.nextElementSibling;s.innerText=+s.innerText+(on?-1:1)}
+function saveVid(b,vid){if(need())return;let ids=JSON.parse(localStorage.saved||'[]');
+if(ids.includes(vid)){ids=ids.filter(x=>x!=vid);b.style.color='#fff'}
+else{ids.push(vid);b.style.color='#ffcc00'}
+localStorage.saved=JSON.stringify(ids)}
 async function follow(b,who){if(need())return;
 let r=await fetch(B+'/rest/v1/follows',{method:'POST',headers:H(),body:JSON.stringify({follower_id:uid,following_id:who})});
 b.innerText=r.ok?'Following':'Followed'}
@@ -236,48 +281,4 @@ await fetch(B+'/rest/v1/comments',{method:'POST',headers:H(),body:JSON.stringify
 function share(){if(need())return;
 if(navigator.share)navigator.share({title:'LookMe',url:'https://gulnawaz124.github.io/lookme/'});
 else prompt('Copy this link','https://gulnawaz124.github.io/lookme/')}
-async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
-if(!u||!e||!p)return show('Fill in all three boxes');show('Creating account...');
-try{let r=await fetch(B+'/auth/v1/signup',{method:'POST',headers:H(),body:JSON.stringify({email:e,password:p})});
-let d=await r.json();if(!r.ok)return show(d.msg||d.message||'Something went wrong');
-let id=d.id||(d.user&&d.user.id);
-if(id)await fetch(B+'/rest/v1/profiles',{method:'POST',headers:H(),body:JSON.stringify({id:id,username:u})});
-show('Account created, now tap Log in')}catch(x){show('Network problem, try again')}}
-async function login(){show('Logging in...');
-try{let r=await fetch(B+'/auth/v1/token?grant_type=password',{method:'POST',headers:H(),body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
-let d=await r.json();if(!r.ok)return show(d.error_description||d.msg||'Wrong email or password');
-tok=d.access_token;uid=d.user.id;localStorage.tok=tok;localStorage.uid=uid;home()}catch(x){show('Network problem, try again')}}
-function logout(){localStorage.clear();location.reload()}
-document.addEventListener('pointerdown',()=>{if(sound)return;sound=true;
-document.querySelectorAll('#feed video').forEach(v=>v.muted=false)});
-function tapVid(v){if(!sound)return;v.paused?v.play():v.pause()}
-async function load(){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Loading videos...</p>';
-try{let q=uid?'or=(is_private.eq.false,user_id.eq.'+uid+')':'is_private=eq.false';
-let d=await J('/rest/v1/videos?select=*,profiles(username,avatar_url)&'+q+'&order=created_at.desc');
-if(!Array.isArray(d)||!d.length){$('feed').innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>No videos yet</p><p>Tap + to make the first video</p></div>';return}
-let lk=await J('/rest/v1/likes?select=video_id,user_id');
-let cm=await J('/rest/v1/comments?select=video_id');
-$('feed').innerHTML=d.map(v=>{
-let ln=Array.isArray(lk)?lk.filter(x=>x.video_id==v.id).length:0;
-let mine=Array.isArray(lk)&&lk.some(x=>x.video_id==v.id&&x.user_id==uid);
-let cn=Array.isArray(cm)?cm.filter(x=>x.video_id==v.id).length:0;
-return '<div class="vid"><video src="'+v.video_url+'" style="filter:'+(v.filter||'')+'" loop playsinline '+(sound?'':'muted')+' onclick="tapVid(this)"></video>'
-+'<div class="side">'+(v.profiles&&v.profiles.avatar_url?'<img src="'+v.profiles.avatar_url+'">':'')
-+'<button onclick="like(this,\''+v.id+'\')" style="color:'+(mine?'#fe2c55':'#fff')+'">'+(mine?'♥':'♡')+'</button><small>'+ln+'</small>'
-+'<button onclick="comments(\''+v.id+'\')">💬</button><small>'+cn+'</small>'
-+'<button onclick="share()">↗</button><small>Share</small></div>'
-+'<div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b>'
-+(v.user_id!=uid?'<button class="follow" onclick="follow(this,\''+v.user_id+'\')">Follow</button>':'')
-+(v.is_private?' 🔒':'')+'<br>'+(v.caption||'')+'</div></div>'}).join('');
-let ob=new IntersectionObserver(es=>es.forEach(e=>{let v=e.target.querySelector('video');
-if(e.isIntersecting){v.muted=!sound;v.play().catch(()=>{})}else v.pause()}),{root:$('feed'),threshold:.6});
-document.querySelectorAll('.vid').forEach(el=>ob.observe(el));
-}catch(x){$('feed').innerHTML='<p style="padding:80px 30px;text-align:center">Network problem, tap Home</p>'}}
-$('file').onchange=e=>{chosen=e.target.files[0];if(chosen)postPage()};
-$('afile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
-let path=uid+'/avatar-'+Date.now()+'.jpg';
-let r=await fetch(B+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':f.type},body:f});
-if(!r.ok){alert(await r.text());return}
-await fetch(B+'/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:H(),body:JSON.stringify({avatar_url:B+'/storage/v1/object/public/videos/'+path})});profile()};
-load();setTimeout(()=>$('splash').classList.add('hide'),2200);
-</script></body></html>
+async
