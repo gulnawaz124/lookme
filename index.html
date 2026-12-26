@@ -8,34 +8,37 @@
 #top{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:6;text-shadow:1px 1px 3px #000}
 #top button{background:none;border:0;color:#ddd;font-size:16px;margin:0;padding:4px;width:auto}
 #top .on{color:#fff;font-weight:bold;border-bottom:3px solid #fff}
-#live{color:#fff!important;font-weight:bold}
 .page{position:fixed;inset:0;background:#000;padding:30px 20px 90px;text-align:center;z-index:8;overflow:auto}
 input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px;background:#fff;color:#000}
 button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:bold}
 .ghost{background:#333}#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
 .vid{height:100vh;scroll-snap-align:start;position:relative;background:#111}
 video{width:100%;height:100%;object-fit:cover}.info{position:absolute;left:12px;bottom:85px;text-shadow:1px 1px 3px #000}
-.like{position:absolute;right:14px;bottom:115px;background:none;width:auto;font-size:38px;margin:0;padding:0}
+.follow{background:#fe2c55;border:0;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px;margin-left:8px;width:auto}
+.side{position:absolute;right:10px;bottom:95px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.side button{background:none;border:0;color:#fff;font-size:32px;margin:0;padding:0;width:auto;line-height:1;text-shadow:1px 1px 3px #000}
+.side small{font-size:12px;margin-top:-12px}
 #bar{position:fixed;bottom:0;left:0;right:0;height:68px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;z-index:10}
-#bar button{width:auto;background:none;margin:0;padding:2px;font-size:11px;color:#aaa;font-weight:normal;border:0}
-#bar b{display:block;font-size:21px;color:#fff}
+#bar button{width:auto;background:none;margin:0;padding:2px;font-size:11px;color:#fff;font-weight:normal;border:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bar svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
 #plus{background:#fff!important;color:#000!important;padding:2px 15px!important;border-radius:9px;font-size:25px!important;font-weight:bold;box-shadow:4px 0 0 #fe2c55,-4px 0 0 #25f4ee}
 .hide{display:none!important}#msg{color:#ffcc00;min-height:22px}.user{padding:14px;border-bottom:1px solid #333;text-align:left;font-size:18px}
+.cmt{padding:10px;border-bottom:1px solid #333;text-align:left}
 </style></head><body>
 <div id="splash"><div id="logo">Look<span>Me</span></div><p>Video dekho, video banao</p></div>
 <div id="top">
-<button id="live" onclick="live()">📺 LIVE</button>
+<button onclick="live()" style="font-weight:bold;color:#fff">LIVE</button>
 <div><button id="tabF" onclick="following()">Following</button>
 <button id="tabY" class="on" onclick="home()">For Look</button></div>
-<button onclick="search()" style="font-size:22px">🔍</button>
+<button onclick="search()" style="font-size:22px;color:#fff">⌕</button>
 </div>
 <div id="app"><div id="feed"></div>
 <div id="bar">
-<button onclick="home()"><b>🏠</b>Home</button>
-<button onclick="friends()"><b>👥</b>Friends</button>
+<button onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+<button onclick="friends()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.8.3 5 2 5 5.3"/></svg>Friends</button>
 <button id="plus" onclick="plus()">+</button>
-<button onclick="inbox()"><b>💬</b>Inbox</button>
-<button onclick="profile()"><b>👤</b>Profile</button>
+<button onclick="inbox()"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></svg>Inbox</button>
+<button onclick="profile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
 </div>
 <input id="file" type="file" accept="video/*" class="hide"></div>
 <div id="auth" class="page hide"><h1>Look<span style="color:#fe2c55">Me</span></h1><p id="msg"></p>
@@ -49,7 +52,7 @@ video{width:100%;height:100%;object-fit:cover}.info{position:absolute;left:12px;
 <button class="ghost" onclick="back()">Wapas</button></div>
 <script>
 const B='https://hhglwrbyavoflklcqkvf.supabase.co',K='sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l';
-let tok=localStorage.tok||'',uid=localStorage.uid||'';
+let tok=localStorage.tok||'',uid=localStorage.uid||'',curVid='';
 const $=i=>document.getElementById(i);
 function H(){return{apikey:K,Authorization:'Bearer '+(tok||K),'Content-Type':'application/json'}}
 function show(m){$('msg').innerText=m}
@@ -58,23 +61,41 @@ function tab(f){$('tabF').className=f?'on':'';$('tabY').className=f?'':'on'}
 function home(){back();tab(false);load()}
 function following(){if(need())return;back();tab(true);
 $('feed').innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>Following</h2><p>Abhi tum ne kisi ko follow nahi kiya</p></div>'}
-function live(){if(need())return;openBox('LIVE','<p>📺</p><p>Abhi koi LIVE nahi chal raha</p><p>LIVE chalana jald aye ga</p>')}
+function live(){if(need())return;openBox('LIVE','<p>Abhi koi LIVE nahi chal raha</p><p>LIVE chalana jald aye ga</p>')}
 function search(){openBox('Search','<input id="q" placeholder="Naam likho"><button onclick="doSearch()">Dhoondo</button><div id="res"></div>')}
 async function doSearch(){let q=$('q').value.trim();$('res').innerHTML='<p>Dhoond raha hai...</p>';
 try{let r=await fetch(B+'/rest/v1/profiles?select=username&username=ilike.*'+encodeURIComponent(q)+'*',{headers:H()});let d=await r.json();
-$('res').innerHTML=d.length?d.map(u=>'<div class="user">👤 @'+u.username+'</div>').join(''):'<p>Koi nahi mila</p>'}catch(x){$('res').innerHTML='<p>Net ka masla hai</p>'}}
-function need(){if(tok)return false;back();$('auth').classList.remove('hide');show('Pehle apni ID banao ya Login karo');return true}
+$('res').innerHTML=d.length?d.map(u=>'<div class="user">@'+u.username+'</div>').join(''):'<p>Koi nahi mila</p>'}catch(x){$('res').innerHTML='<p>Net ka masla hai</p>'}}
+function need(){if(tok)return false;back();$('auth').classList.remove('hide');show('Video dekhna free hai, is kaam ke liye ID banao ya Login karo');return true}
 function plus(){if(need())return;back();$('file').click()}
 function openBox(t,h){back();$('btitle').innerText=t;$('bbody').innerHTML=h;$('box').classList.remove('hide')}
 async function friends(){openBox('Friends','<p>Log aa rahe hain...</p>');
 try{let r=await fetch(B+'/rest/v1/profiles?select=username',{headers:H()});let d=await r.json();
-$('bbody').innerHTML=d.length?d.map(u=>'<div class="user">👤 @'+u.username+'</div>').join(''):'<p>Abhi koi banda nahi hai</p>'}catch(x){$('bbody').innerHTML='<p>Net ka masla hai</p>'}}
+$('bbody').innerHTML=d.length?d.map(u=>'<div class="user">@'+u.username+'</div>').join(''):'<p>Abhi koi banda nahi hai</p>'}catch(x){$('bbody').innerHTML='<p>Net ka masla hai</p>'}}
 function inbox(){if(need())return;openBox('Inbox','<p>Abhi koi message nahi hai</p>')}
 async function profile(){if(need())return;openBox('Profile','<p>Ruko...</p>');
 let name='@user';try{let r=await fetch(B+'/rest/v1/profiles?id=eq.'+uid+'&select=username',{headers:H()});let d=await r.json();if(d[0])name='@'+d[0].username}catch(x){}
 $('btitle').innerText=name;
 $('bbody').innerHTML='<button onclick="plus()">Video Dalo</button><button class="ghost" onclick="logout()">Logout</button>'}
-function like(b){if(need())return;b.innerText=b.innerText=='❤️'?'🤍':'❤️'}
+async function like(b,vid){if(need())return;
+let on=b.innerText=='♥';
+if(on){await fetch(B+'/rest/v1/likes?user_id=eq.'+uid+'&video_id=eq.'+vid,{method:'DELETE',headers:H()});b.innerText='♡';b.style.color='#fff'}
+else{await fetch(B+'/rest/v1/likes',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_id:vid})});b.innerText='♥';b.style.color='#fe2c55'}
+let s=b.nextElementSibling;s.innerText=+s.innerText+(on?-1:1)}
+async function follow(b,who){if(need())return;
+let r=await fetch(B+'/rest/v1/follows',{method:'POST',headers:H(),body:JSON.stringify({follower_id:uid,following_id:who})});
+b.innerText=r.ok?'Following':'Follow ho gaya'}
+async function comments(vid){curVid=vid;openBox('Comments','<p>Comment aa rahe hain...</p>');
+let r=await fetch(B+'/rest/v1/comments?select=*,profiles(username)&video_id=eq.'+vid+'&order=created_at.asc',{headers:H()});
+let d=await r.json();
+let list=(Array.isArray(d)&&d.length)?d.map(c=>'<div class="cmt"><b>@'+(c.profiles?c.profiles.username:'user')+'</b><br>'+c.text+'</div>').join(''):'<p>Pehla comment tum karo</p>';
+$('bbody').innerHTML=list+'<input id="ctext" placeholder="Comment likho"><button onclick="sendC()">Bhejo</button>'}
+async function sendC(){if(need())return;let t=$('ctext').value.trim();if(!t)return;
+await fetch(B+'/rest/v1/comments',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_id:curVid,text:t})});
+comments(curVid)}
+function share(){if(need())return;
+if(navigator.share)navigator.share({title:'LookMe',url:location.href});
+else{prompt('Ye link copy kar ke bhejo','https://gulnawaz124.github.io/lookme/')}}
 async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
 if(!u||!e||!p)return show('Teeno khane bharo');show('Ruko, account ban raha hai...');
 try{let r=await fetch(B+'/auth/v1/signup',{method:'POST',headers:H(),body:JSON.stringify({email:e,password:p})});
@@ -91,7 +112,19 @@ async function load(){$('feed').innerHTML='<p style="padding:80px 30px;text-alig
 try{let r=await fetch(B+'/rest/v1/videos?select=*,profiles(username)&order=created_at.desc',{headers:H()});
 let d=await r.json();if(!r.ok){$('feed').innerHTML='<p style="padding:80px 20px">'+JSON.stringify(d)+'</p>';return}
 if(!d.length){$('feed').innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>Abhi koi video nahi hai</p><p>Neeche + daba kar pehli video dalo</p></div>';return}
-$('feed').innerHTML=d.map(v=>'<div class="vid"><video src="'+v.video_url+'" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video><button class="like" onclick="like(this)">🤍</button><div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b><br>'+(v.caption||'')+'</div></div>').join('')
+let lk=await(await fetch(B+'/rest/v1/likes?select=video_id,user_id',{headers:H()})).json();
+let cm=await(await fetch(B+'/rest/v1/comments?select=video_id',{headers:H()})).json();
+$('feed').innerHTML=d.map(v=>{
+let ln=Array.isArray(lk)?lk.filter(x=>x.video_id==v.id).length:0;
+let mine=Array.isArray(lk)&&lk.some(x=>x.video_id==v.id&&x.user_id==uid);
+let cn=Array.isArray(cm)?cm.filter(x=>x.video_id==v.id).length:0;
+return '<div class="vid"><video src="'+v.video_url+'" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video>'
++'<div class="side"><button onclick="like(this,\''+v.id+'\')" style="color:'+(mine?'#fe2c55':'#fff')+'">'+(mine?'♥':'♡')+'</button><small>'+ln+'</small>'
++'<button onclick="comments(\''+v.id+'\')">💬</button><small>'+cn+'</small>'
++'<button onclick="share()">↗</button><small>Share</small></div>'
++'<div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b>'
++(v.user_id!=uid?'<button class="follow" onclick="follow(this,\''+v.user_id+'\')">Follow</button>':'')
++'<br>'+(v.caption||'')+'</div></div>'}).join('')
 }catch(x){$('feed').innerHTML='<p style="padding:80px 30px">Net ka masla hai, Home dabao</p>'}}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
 let cap=prompt('Video ke neeche kya likhna hai?')||'';
