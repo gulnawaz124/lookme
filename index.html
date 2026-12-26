@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Look Me</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#000;color:#fff}
+#auth{padding:30px 20px;text-align:center}input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px}
+button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:bold}
+.ghost{background:#222}#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.vid{height:100vh;scroll-snap-align:start;position:relative;background:#111}
+video{width:100%;height:100%;object-fit:cover}.info{position:absolute;left:12px;bottom:80px;text-shadow:1px 1px 3px #000}
+#bar{position:fixed;bottom:0;left:0;right:0;height:65px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #333}
+#bar button{width:auto;background:none;margin:0;font-size:15px}#plus{background:#fe2c55!important;padding:8px 18px;border-radius:10px;font-size:24px!important}
+.hide{display:none}#msg{color:#ffcc00;min-height:22px}
+</style></head><body>
+<div id="auth"><h1>Look Me</h1><p id="msg"></p>
+<input id="username" placeholder="Username (sirf naye account ke liye)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="ghost" onclick="signup()">Naya Account Banao</button></div>
+<div id="app" class="hide"><div id="feed"></div>
+<div id="bar"><button onclick="load()">Home</button>
+<button id="plus" onclick="document.getElementById('file').click()">+</button>
+<button onclick="logout()">Logout</button></div>
+<input id="file" type="file" accept="video/*" class="hide"></div>
+<script>
+const sb=supabase.createClient('https://hhglwrbyavoflklcqkvf.supabase.co','sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l');
+let me=null;const $=id=>document.getElementById(id);
+function show(m){$('msg').innerText=m}
+async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
+if(!u||!e||!p)return show('Teeno khane bharo');
+let{data,error}=await sb.auth.signUp({email:e,password:p});
+if(error)return show(error.message);
+if(data.user){await sb.from('profiles').insert({id:data.user.id,username:u})}
+show('Account ban gaya, ab Login dabao')}
+async function login(){let{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+if(error)return show(error.message);me=data.user;start()}
+async function logout(){await sb.auth.signOut();location.reload()}
+function start(){$('auth').classList.add('hide');$('app').classList.remove('hide');load()}
+async function load(){let{data,error}=await sb.from('videos').select('*,profiles(username)').order('created_at',{ascending:false});
+if(error){$('feed').innerHTML='<p style="padding:20px">'+error.message+'</p>';return}
+if(!data.length){$('feed').innerHTML='<p style="padding:30px;text-align:center">Abhi koi video nahi hai.<br><br>Neeche + daba kar pehli video dalo</p>';return}
+$('feed').innerHTML=data.map(v=>`<div class="vid"><video src="${v.video_url}" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video><div class="info"><b>@${v.profiles?v.profiles.username:'user'}</b><br>${v.caption||''}<br><small>Awaz ke liye video par dabao</small></div></div>`).join('')}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
+let cap=prompt('Video ke neeche kya likhna hai?')||'';
+$('feed').innerHTML='<p style="padding:30px;text-align:center">Video ja rahi hai, ruko...</p>';
+let path=me.id+'/'+Date.now()+'-'+f.name.replace(/\s/g,'_');
+let{error}=await sb.storage.from('videos').upload(path,f);
+if(error){alert(error.message);load();return}
+let url=sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
+let r=await sb.from('videos').insert({user_id:me.id,video_url:url,caption:cap});
+if(r.error)alert(r.error.message);load()};
+sb.auth.getSession().then(({data})=>{if(data.session){me=data.session.user;start()}});
+</script></body></html>
