@@ -1,56 +1,77 @@
 <!DOCTYPE html>
-<html lang="ur"><head><meta charset="UTF-8">
+<html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Look Me</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
+<title>Look Me</title><style>
 *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#000;color:#fff}
-#auth{padding:30px 20px;text-align:center}input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px}
+#splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9}
+#logo{font-size:52px;font-weight:900}#logo span{color:#fe2c55;text-shadow:3px 3px 0 #25f4ee}
+#auth,#profile{position:fixed;inset:0;background:#000;padding:30px 20px;text-align:center;z-index:8;overflow:auto}
+input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px;background:#fff;color:#000}
 button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:bold}
-.ghost{background:#222}#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.ghost{background:#333}#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
 .vid{height:100vh;scroll-snap-align:start;position:relative;background:#111}
 video{width:100%;height:100%;object-fit:cover}.info{position:absolute;left:12px;bottom:80px;text-shadow:1px 1px 3px #000}
-#bar{position:fixed;bottom:0;left:0;right:0;height:65px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #333}
-#bar button{width:auto;background:none;margin:0;font-size:15px}#plus{background:#fe2c55!important;padding:8px 18px;border-radius:10px;font-size:24px!important}
-.hide{display:none}#msg{color:#ffcc00;min-height:22px}
+.like{position:absolute;right:14px;bottom:110px;background:none;width:auto;font-size:38px;margin:0;padding:0}
+#bar{position:fixed;bottom:0;left:0;right:0;height:65px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #333;z-index:5}
+#bar button{width:auto;background:none;margin:0;font-size:15px}#plus{background:#fff!important;color:#000;padding:4px 16px;border-radius:10px;font-size:26px!important;box-shadow:4px 0 0 #fe2c55,-4px 0 0 #25f4ee}
+.hide{display:none!important}#msg{color:#ffcc00;min-height:22px}
 </style></head><body>
-<div id="auth"><h1>Look Me</h1><p id="msg"></p>
+<div id="splash"><div id="logo">Look<span>Me</span></div><p>Video dekho, video banao</p></div>
+<div id="app"><div id="feed"></div>
+<div id="bar"><button onclick="load()">Home</button>
+<button id="plus" onclick="plus()">+</button>
+<button onclick="profile()">Profile</button></div>
+<input id="file" type="file" accept="video/*" class="hide"></div>
+<div id="auth" class="hide"><h1>Look<span style="color:#fe2c55">Me</span></h1><p id="msg"></p>
 <input id="username" placeholder="Username (sirf naye account ke liye)">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<button class="ghost" onclick="signup()">Naya Account Banao</button></div>
-<div id="app" class="hide"><div id="feed"></div>
-<div id="bar"><button onclick="load()">Home</button>
-<button id="plus" onclick="document.getElementById('file').click()">+</button>
-<button onclick="logout()">Logout</button></div>
-<input id="file" type="file" accept="video/*" class="hide"></div>
+<button class="ghost" onclick="signup()">Naya Account Banao</button>
+<button class="ghost" onclick="back()">Wapas Video Dekho</button></div>
+<div id="profile" class="hide"><h1 id="pname">Profile</h1>
+<button onclick="plus()">Video Dalo</button>
+<button class="ghost" onclick="logout()">Logout</button>
+<button class="ghost" onclick="back()">Wapas</button></div>
 <script>
-const sb=supabase.createClient('https://hhglwrbyavoflklcqkvf.supabase.co','sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l');
-let me=null;const $=id=>document.getElementById(id);
+const B='https://hhglwrbyavoflklcqkvf.supabase.co',K='sb_publishable_FYtOpkhIruPJku3dkPwpDg_aef0iD1l';
+let tok=localStorage.tok||'',uid=localStorage.uid||'';
+const $=i=>document.getElementById(i);
+function H(){return{apikey:K,Authorization:'Bearer '+(tok||K),'Content-Type':'application/json'}}
 function show(m){$('msg').innerText=m}
+function back(){$('auth').classList.add('hide');$('profile').classList.add('hide')}
+function need(){if(tok)return false;$('auth').classList.remove('hide');show('Pehle apni ID banao ya Login karo');return true}
+function plus(){if(need())return;back();$('file').click()}
+async function profile(){if(need())return;$('profile').classList.remove('hide');
+try{let r=await fetch(B+'/rest/v1/profiles?id=eq.'+uid+'&select=username',{headers:H()});let d=await r.json();
+if(d[0])$('pname').innerText='@'+d[0].username}catch(x){}}
+function like(b){if(need())return;b.innerText=b.innerText=='❤️'?'🤍':'❤️'}
 async function signup(){let u=$('username').value.trim(),e=$('email').value.trim(),p=$('pass').value;
-if(!u||!e||!p)return show('Teeno khane bharo');
-let{data,error}=await sb.auth.signUp({email:e,password:p});
-if(error)return show(error.message);
-if(data.user){await sb.from('profiles').insert({id:data.user.id,username:u})}
-show('Account ban gaya, ab Login dabao')}
-async function login(){let{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
-if(error)return show(error.message);me=data.user;start()}
-async function logout(){await sb.auth.signOut();location.reload()}
-function start(){$('auth').classList.add('hide');$('app').classList.remove('hide');load()}
-async function load(){let{data,error}=await sb.from('videos').select('*,profiles(username)').order('created_at',{ascending:false});
-if(error){$('feed').innerHTML='<p style="padding:20px">'+error.message+'</p>';return}
-if(!data.length){$('feed').innerHTML='<p style="padding:30px;text-align:center">Abhi koi video nahi hai.<br><br>Neeche + daba kar pehli video dalo</p>';return}
-$('feed').innerHTML=data.map(v=>`<div class="vid"><video src="${v.video_url}" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video><div class="info"><b>@${v.profiles?v.profiles.username:'user'}</b><br>${v.caption||''}<br><small>Awaz ke liye video par dabao</small></div></div>`).join('')}
+if(!u||!e||!p)return show('Teeno khane bharo');show('Ruko, account ban raha hai...');
+try{let r=await fetch(B+'/auth/v1/signup',{method:'POST',headers:H(),body:JSON.stringify({email:e,password:p})});
+let d=await r.json();if(!r.ok)return show(d.msg||d.message||'Masla aya');
+let id=d.id||(d.user&&d.user.id);tok=d.access_token||tok;
+if(id)await fetch(B+'/rest/v1/profiles',{method:'POST',headers:H(),body:JSON.stringify({id:id,username:u})});
+show('Account ban gaya, ab Login dabao')}catch(x){show('Net ka masla hai, dobara dabao')}}
+async function login(){show('Ruko, login ho raha hai...');
+try{let r=await fetch(B+'/auth/v1/token?grant_type=password',{method:'POST',headers:H(),body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+let d=await r.json();if(!r.ok)return show(d.error_description||d.msg||'Email ya password ghalat hai');
+tok=d.access_token;uid=d.user.id;localStorage.tok=tok;localStorage.uid=uid;back();load()}catch(x){show('Net ka masla hai, dobara dabao')}}
+function logout(){localStorage.clear();location.reload()}
+async function load(){$('feed').innerHTML='<p style="padding:30px;text-align:center">Video aa rahi hain...</p>';
+try{let r=await fetch(B+'/rest/v1/videos?select=*,profiles(username)&order=created_at.desc',{headers:H()});
+let d=await r.json();if(!r.ok){$('feed').innerHTML='<p style="padding:20px">'+JSON.stringify(d)+'</p>';return}
+if(!d.length){$('feed').innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center"><h2>LookMe</h2><p>Abhi koi video nahi hai</p><p>Neeche + daba kar pehli video dalo</p></div>';return}
+$('feed').innerHTML=d.map(v=>'<div class="vid"><video src="'+v.video_url+'" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video><button class="like" onclick="like(this)">🤍</button><div class="info"><b>@'+(v.profiles?v.profiles.username:'user')+'</b><br>'+(v.caption||'')+'</div></div>').join('')
+}catch(x){$('feed').innerHTML='<p style="padding:30px">Net ka masla hai, Home dabao</p>'}}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
 let cap=prompt('Video ke neeche kya likhna hai?')||'';
 $('feed').innerHTML='<p style="padding:30px;text-align:center">Video ja rahi hai, ruko...</p>';
-let path=me.id+'/'+Date.now()+'-'+f.name.replace(/\s/g,'_');
-let{error}=await sb.storage.from('videos').upload(path,f);
-if(error){alert(error.message);load();return}
-let url=sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
-let r=await sb.from('videos').insert({user_id:me.id,video_url:url,caption:cap});
-if(r.error)alert(r.error.message);load()};
-sb.auth.getSession().then(({data})=>{if(data.session){me=data.session.user;start()}});
+let path=uid+'/'+Date.now()+'-'+f.name.replace(/\s/g,'_');
+let r=await fetch(B+'/storage/v1/object/videos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':f.type},body:f});
+if(!r.ok){alert(await r.text());load();return}
+let url=B+'/storage/v1/object/public/videos/'+path;
+let r2=await fetch(B+'/rest/v1/videos',{method:'POST',headers:H(),body:JSON.stringify({user_id:uid,video_url:url,caption:cap})});
+if(!r2.ok)alert(await r2.text());load()};
+load();setTimeout(()=>$('splash').classList.add('hide'),2200);
 </script></body></html>
